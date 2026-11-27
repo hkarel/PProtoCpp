@@ -1363,6 +1363,53 @@ void Socket::run()
                     Message::Ptr m;
                     m.attach(acceptMessages.release(0));
 
+                    // Обработка уведомления об устаревшей команде
+                    if (m->command() == command::Obsolete)
+                    {
+                        data::Obsolete obsolete;
+                        readFromMessage(m, obsolete);
+                        if (obsolete.dataIsValid)
+                        {
+                            alog::Line logLine = log_error_m
+                                << "Command " << ObsoleteCommandNameLog(obsolete.commandId)
+                                << " is obsolete for remote side"
+                                << ". Socket descriptor: " << obsolete.socketDescriptor;
+                            if (obsolete.socketType == SocketType::Tcp)
+                                logLine << ". Host: " << obsolete.address << ":" << obsolete.port;
+                            else if (obsolete.socketType == SocketType::Local)
+                                logLine << ". Socket name: " << obsolete.socketName;
+                            else
+                                logLine << ". Unsupported socket type";
+                        }
+                        else
+                            log_error_m << "Incorrect data structure for command "
+                                        << ObsoleteCommandNameLog(m->command());
+                        emitMessage(m);
+                        continue;
+                    }
+
+                    // Если команда устарела - отправляем об этом уведомление
+                    // и переходим к обработке следующей команды
+                    if (command::obsoletePool().commandExists(m->command()))
+                    {
+                        data::Obsolete obsolete;
+                        fillUnknownMessage(m, obsolete);
+                        Message::Ptr mObsolete = createMessage(obsolete, {_messageFormat});
+                        internalMessages.add(mObsolete.detach());
+
+                        alog::Line logLine = log_error_m
+                            << "Obsolete command: " << obsolete.commandId
+                            << ". Socket descriptor: " << obsolete.socketDescriptor;
+                        if (obsolete.socketType == SocketType::Tcp)
+                            logLine << ". Host: " << obsolete.address << ":" << obsolete.port;
+                        else if (obsolete.socketType == SocketType::Local)
+                            logLine << ". Socket name: " << obsolete.socketName;
+                        else
+                            logLine << ". Unsupported socket type";
+
+                        continue;
+                    }
+
                     if (_checkUnknownCommands)
                     {
                         // Обработка уведомления о неизвестной команде

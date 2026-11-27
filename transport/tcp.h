@@ -80,7 +80,7 @@ private:
     void   socketClose() override;
 
     void messageInit(Message::Ptr&) override;
-    void fillUnknownMessage(const Message::Ptr&, data::Unknown&) override;
+    void fillUnknownMessage(const Message::Ptr&, data::UnknownBase&) override;
 
     void printHostInfo(alog::Line&);
     void printHostError(alog::Line&);

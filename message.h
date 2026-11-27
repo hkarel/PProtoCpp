@@ -241,7 +241,7 @@ public:
     // Вспомогательный параметр, используется для того чтобы сообщить функциям-
     // обработчикам сообщений о том, что сообщение уже было  обработано  ранее.
     // Таким образом следующие обработчики могут проигнорировать это сообщение
-    bool processed() const {return _processed;}
+    bool processed() const {return _processed.load(std::memory_order_relaxed);}
     void markAsProcessed() const {_processed = true;}
 
     // Возвращает информацию о том, в каком состоянии (сжатом или несжатом)

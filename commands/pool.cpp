@@ -37,9 +37,9 @@ bool Pool::checkUnique() const
     for (auto it = _map.constBegin(); it != _map.constEnd(); ++it)
         if (it.value().size() != 1)
         {
-            alog::Line logLine =
-                log_error << "Identifier " << it.key()
-                          << " was be assigned to several commands:";
+            alog::Line logLine = log_error << log_format(
+                "Identifier %? was be assigned to several %?commands:",
+                it.key(), (_obsoleteTrait ? "obsolete " : ""));
             for (const CommandTraits& t : it.value())
                 logLine << log_format(" name=%?, multiproc=%?;",
                                       t.commandName, t.multiproc);
@@ -83,10 +83,21 @@ quint32 Pool::commandExists(const QUuidEx& command) const
     return (*set.constBegin()).multiproc ? 2 : 1;
 }
 
+void Pool::setObsoleteTrait(bool)
+{
+    _obsoleteTrait = true;
+}
+
 Pool::Registry::Registry(const char* uuidStr, const char* commandName, bool multiproc)
     : QUuidEx(uuidStr)
 {
     pool().add(this, commandName, multiproc);
+}
+
+Pool::Obsolete::Obsolete(const char* uuidStr, const char* commandName)
+    : QUuidEx(uuidStr)
+{
+    obsoletePool().add(this, commandName, false);
 }
 
 Pool::CommandTraits::CommandTraits(const char* commandName, bool multiproc)
@@ -100,7 +111,23 @@ bool Pool::CommandTraits::operator== (const CommandTraits& ct) const
 
 Pool& pool()
 {
-    return safe::singleton<Pool>();
+    return safe::singleton<Pool, 0>();
+}
+
+Pool& obsoletePool()
+{
+    static bool first {true};
+    if (first)
+    {
+        safe::singleton<Pool, 1>().setObsoleteTrait(true);
+        first = false;
+    }
+    return safe::singleton<Pool, 1>();
+}
+
+bool checkUnique()
+{
+    return pool().checkUnique() && obsoletePool().checkUnique();
 }
 
 uint qHash(const Pool::CommandTraits& ct)

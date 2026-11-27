@@ -67,6 +67,9 @@ public:
     // признак multiproc
     bool commandIsMultiproc(const QUuidEx& command) const;
 
+    // Устанавливает признак пула устаревших команд
+    void setObsoleteTrait(bool);
+
     // Используется для регистрации команд в пуле. Параметр multiproc опреде-
     // ляет как команда будет восприниматься обработчиками команд. Если пара-
     // метр multiproc равен TRUE, то предполагается, что команда  может быть
@@ -75,6 +78,12 @@ public:
     struct Registry : public QUuidEx
     {
         Registry(const char* uuidStr, const char* commandName, bool multiproc);
+    };
+
+    // Используется для регистрации устаревших команд
+    struct Obsolete : public QUuidEx
+    {
+        Obsolete(const char* uuidStr, const char* commandName);
     };
 
     struct CommandTraits
@@ -99,13 +108,16 @@ private:
     // содержать более одного значения
     QMap<QUuidEx, QSet<CommandTraits>> _map;
 
+    bool _obsoleteTrait = {false};
+
     template<typename T, int> friend T& safe::singleton();
 };
 
 Pool& pool();
+Pool& obsoletePool();
 
+bool checkUnique();
 uint qHash(const Pool::CommandTraits&);
-inline bool checkUnique() {return pool().checkUnique();}
 
 //----------------------------------- Pool -----------------------------------
 

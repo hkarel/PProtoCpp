@@ -40,7 +40,26 @@ Line& operator<< (Line& line, const pproto::CommandNameLog& cnl)
 {
     if (line.toLogger())
     {
-        QByteArray commandName = pproto::command::pool().commandName(cnl.command);
+        QByteArray commandName =
+            pproto::command::pool().commandName(cnl.command);
+        if (!commandName.isEmpty())
+        {
+            line << commandName;
+            if (!cnl.onlyCommandName)
+                line << "/";
+        }
+        if (commandName.isEmpty() || !cnl.onlyCommandName)
+            line << cnl.command;
+    }
+    return line;
+}
+
+Line& operator<< (Line& line, const pproto::ObsoleteCommandNameLog& cnl)
+{
+    if (line.toLogger())
+    {
+        QByteArray commandName =
+            pproto::command::obsoletePool().commandName(cnl.command);
         if (!commandName.isEmpty())
         {
             line << commandName;

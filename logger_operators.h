@@ -40,8 +40,16 @@ struct CommandNameLog
     const QUuidEx& command;
     bool onlyCommandName;
     CommandNameLog(const QUuidEx& command, bool onlyCommandName = true)
-        : command(command),
-          onlyCommandName(onlyCommandName)
+        : command(command), onlyCommandName(onlyCommandName)
+    {}
+};
+
+struct ObsoleteCommandNameLog
+{
+    const QUuidEx& command;
+    bool onlyCommandName;
+    ObsoleteCommandNameLog(const QUuidEx& command, bool onlyCommandName = true)
+        : command(command), onlyCommandName(onlyCommandName)
     {}
 };
 } // namespace pproto
@@ -50,6 +58,7 @@ namespace alog {
 
 Line& operator<< (Line&, const pproto::HostPoint&);
 Line& operator<< (Line&, const pproto::CommandNameLog&);
+Line& operator<< (Line&, const pproto::ObsoleteCommandNameLog&);
 Line& operator<< (Line&, pproto::SerializeFormat);
 Line& operator<< (Line&, pproto::Message::Type);
 Line& operator<< (Line&, pproto::Message::ExecStatus);

@@ -141,11 +141,13 @@ protected:
     // Счетчик для сообщений с нормальным приоритетом
     int _messagesNormCounter = {0};
 
+    // Флаг проверки неизвестных команд
+    bool _checkUnknownCommands = {true};
+
     // Список команд неизвестных на принимающей стороне, позволяет передавать
     // только известные принимающей стороне команды
     QSet<QUuidEx> _unknownCommands;
     mutable std::atomic_flag _unknownCommandsLock = ATOMIC_FLAG_INIT;
-    bool _checkUnknownCommands = {true};
 };
 
 /**
@@ -261,7 +263,7 @@ protected:
     virtual void   socketClose() = 0;
 
     virtual void messageInit(Message::Ptr&) = 0;
-    virtual void fillUnknownMessage(const Message::Ptr&, data::Unknown&) = 0;
+    virtual void fillUnknownMessage(const Message::Ptr&, data::UnknownBase&) = 0;
 
     // Признак того, что сокет был создан  на стороне listener-а, используется
     // для определения порядка обмена сигнатурами протоколов

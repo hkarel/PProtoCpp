@@ -264,7 +264,7 @@ void Socket::messageInit(Message::Ptr& message)
     message->setSourcePoint({_socket->peerAddress(), _socket->peerPort()});
 }
 
-void Socket::fillUnknownMessage(const Message::Ptr& message, data::Unknown& unknown)
+void Socket::fillUnknownMessage(const Message::Ptr& message, data::UnknownBase& unknown)
 {
     unknown.commandId = message->command();
     unknown.socketType = SocketType::Tcp;

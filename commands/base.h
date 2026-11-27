@@ -68,12 +68,24 @@ namespace command {
 #define REGISTRY_PPROTO_COMMAND(COMMAND, STRUUID, MLTPROC) \
     const QUuidEx COMMAND = command::Pool::Registry{STRUUID, #COMMAND, MLTPROC};
 
+#define OBSOLETE_PPROTO_COMMAND(COMMAND, STRUUID) \
+    const QUuidEx __obsolete_##COMMAND = command::Pool::Obsolete{STRUUID, #COMMAND}; \
+    namespace { \
+        static const QUuidEx* const __static_obsolete_##COMMAND \
+        __attribute__((used, retain)) = &__obsolete_##COMMAND; \
+    }
+
 enum {SINGLPROC = false, MULTIPROC = true};
 
 /**
   Информирует противоположную сторону о том, что полученная команда неизвестна
 */
 DECLARE_PPROTO_COMMAND(Unknown)
+
+/**
+  Информирует противоположную сторону о том, что полученная команда устарела
+*/
+DECLARE_PPROTO_COMMAND(Obsolete)
 
 /**
   Команда используется для передачи информации об ошибке
@@ -239,11 +251,7 @@ struct MessageFailed
 #endif
 };
 
-/**
-  Информационное сообщение о неизвестной команде
-*/
-struct Unknown : Data<&command::Unknown,
-                       Message::Type::Command>
+struct UnknownBase
 {
     // Идентификатор неизвестной команды
     QUuidEx commandId;
@@ -269,6 +277,20 @@ struct Unknown : Data<&command::Unknown,
     DECLARE_J_SERIALIZE_FUNC
 #endif
 };
+
+/**
+  Информационное сообщение о неизвестной команде
+*/
+struct Unknown : UnknownBase,  Data<&command::Unknown,
+                                     Message::Type::Command>
+{};
+
+/**
+  Информационное сообщение об устаревшей команде
+*/
+struct Obsolete : UnknownBase,  Data<&command::Obsolete,
+                                      Message::Type::Command>
+{};
 
 /**
   Сообщение об ошибке возникшей на стороне сервера или клиента. Используется
@@ -345,7 +367,7 @@ struct CloseConnection : Data<&command::CloseConnection,
 
 #ifdef PPROTO_JSON_SERIALIZE
 template<typename This, typename Packer>
-Packer& Unknown::jserialize(const This* ct, Packer& p)
+Packer& UnknownBase::jserialize(const This* ct, Packer& p)
 {
     This* t = const_cast<This*>(ct);
 

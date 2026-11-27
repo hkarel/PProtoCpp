@@ -34,6 +34,7 @@ namespace pproto {
 namespace command {
 
 REGISTRY_PPROTO_COMMAND(Unknown,            "4aef29d6-5b1a-4323-8655-ef0d4f1bb79d", MULTIPROC)
+REGISTRY_PPROTO_COMMAND(Obsolete,           "f201b2a7-1bec-415c-b00f-469c36f2b488", MULTIPROC)
 REGISTRY_PPROTO_COMMAND(Error,              "b18b98cc-b026-4bfe-8e33-e7afebfbe78b", MULTIPROC)
 REGISTRY_PPROTO_COMMAND(ProtocolCompatible, "173cbbeb-1d81-4e01-bf3c-5d06f9c878c3", MULTIPROC)
 REGISTRY_PPROTO_COMMAND(CloseConnection,    "e71921fd-e5b3-4f9b-8be7-283e8bb2a531", MULTIPROC)
@@ -102,7 +103,7 @@ void MessageFailed::fromRaw(const bserial::RawVector& vect)
     B_DESERIALIZE_END
 }
 
-void Unknown::toRaw(bserial::DataStream& stream) const
+void UnknownBase::toRaw(bserial::DataStream& stream) const
 {
     B_SERIALIZE_V1
     stream << commandId;
@@ -141,7 +142,7 @@ void Unknown::toRaw(bserial::DataStream& stream) const
     B_SERIALIZE_RETURN
 }
 
-void Unknown::fromRaw(const bserial::RawVector& vect)
+void UnknownBase::fromRaw(const bserial::RawVector& vect)
 {
     B_DESERIALIZE_V1(vect)
     stream >> commandId;
@@ -185,6 +186,7 @@ void Unknown::fromRaw(const bserial::RawVector& vect)
     stream >> port;
     B_DESERIALIZE_END
 }
+#endif // PPROTO_QBINARY_SERIALIZE
 
 void Error::assign(const MessageError& msg)
 {
@@ -193,6 +195,7 @@ void Error::assign(const MessageError& msg)
     description = msg.description;
 }
 
+#ifdef PPROTO_QBINARY_SERIALIZE
 void Error::toRaw(bserial::DataStream& stream) const
 {
     B_SERIALIZE_V1
