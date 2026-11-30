@@ -49,7 +49,7 @@ public:
     void add(const QUuidEx* command, const char* commandName, bool multiproc);
 
     // Возвращает список идентификаторов команд
-    QVector<QUuidEx> commands() const;
+    QList<QUuidEx> commands() const;
 
     // Возвращает строковое наименование команды по ее идентификатору
     const char* commandName(const QUuidEx& command) const;

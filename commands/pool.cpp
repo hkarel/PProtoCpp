@@ -54,12 +54,14 @@ void Pool::add(const QUuidEx* command, const char* commandName, bool multiproc)
     set.insert({commandName, multiproc});
 }
 
-QVector<QUuidEx> Pool::commands() const
+QList<QUuidEx> Pool::commands() const
 {
-    QVector<QUuidEx> commands;
-    for (auto it = _map.constBegin(); it != _map.constEnd(); ++it)
-        commands.append(it.key());
-    return commands;
+    // QList<QUuidEx> commands;
+    // for (auto it = _map.constBegin(); it != _map.constEnd(); ++it)
+    //     commands.append(it.key());
+    // return commands;
+
+    return _map.keys();
 }
 
 const char* Pool::commandName(const QUuidEx& command) const
@@ -127,7 +129,27 @@ Pool& obsoletePool()
 
 bool checkUnique()
 {
-    return pool().checkUnique() && obsoletePool().checkUnique();
+    if (!pool().checkUnique())
+        return false;
+
+    if (!obsoletePool().checkUnique())
+        return false;
+
+    auto cmd = pool().commands();
+    auto obsCmd = obsoletePool().commands();
+
+    const QSet<QUuidEx> commands {cmd.begin(), cmd.end()};
+    const QSet<QUuidEx> obsoleteCommands {obsCmd.begin(), obsCmd.end()};
+
+    for (const QUuidEx& command : commands)
+        if (obsoleteCommands.contains(command))
+        {
+            log_error << log_format("Identifier %? simultaneously contained "
+                                    "in two pools of commands", command);
+            return false;
+        }
+
+    return true;
 }
 
 uint qHash(const Pool::CommandTraits& ct)
