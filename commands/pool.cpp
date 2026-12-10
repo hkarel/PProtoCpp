@@ -135,11 +135,15 @@ bool checkUnique()
     if (!obsoletePool().checkUnique())
         return false;
 
-    auto cmd = pool().commands();
-    auto obsCmd = obsoletePool().commands();
+    // Требование совместимости с GCC 9.4
+    QSet<QUuidEx> commands;
+    for (const QUuidEx& cmd : pool().commands())
+        commands.insert(cmd);
 
-    const QSet<QUuidEx> commands {cmd.begin(), cmd.end()};
-    const QSet<QUuidEx> obsoleteCommands {obsCmd.begin(), obsCmd.end()};
+    // Требование совместимости с GCC 9.4
+    QSet<QUuidEx> obsoleteCommands;
+    for (const QUuidEx& cmd : obsoletePool().commands())
+        obsoleteCommands.insert(cmd);
 
     for (const QUuidEx& command : commands)
         if (obsoleteCommands.contains(command))

@@ -56,11 +56,17 @@ namespace pproto {
 
 namespace command {
 
+#if defined(__has_attribute) && __has_attribute(retain)
+#define PPROTO_ATTR_USED_RETAIN __attribute__((used, retain))
+#else
+#define PPROTO_ATTR_USED_RETAIN __attribute__((used))
+#endif
+
 #define DECLARE_PPROTO_COMMAND(COMMAND) \
     extern const QUuidEx COMMAND; \
     namespace { \
         static const QUuidEx* const __static_dummy__##COMMAND \
-        __attribute__((used, retain)) = &COMMAND; \
+        PPROTO_ATTR_USED_RETAIN = &COMMAND; \
     }
 
 #define DECLARE_PPROTO_EVENT(EVENT) DECLARE_PPROTO_COMMAND(EVENT)
@@ -72,7 +78,7 @@ namespace command {
     const QUuidEx __obsolete_##COMMAND = command::Pool::Obsolete{STRUUID, #COMMAND}; \
     namespace { \
         static const QUuidEx* const __static_obsolete_##COMMAND \
-        __attribute__((used, retain)) = &__obsolete_##COMMAND; \
+        PPROTO_ATTR_USED_RETAIN = &__obsolete_##COMMAND; \
     }
 
 enum {SINGLPROC = false, MULTIPROC = true};
