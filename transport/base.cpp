@@ -664,6 +664,13 @@ void Socket::run()
                 QDataStream stream {&ba, QIODevice::ReadOnly | QIODevice::Unbuffered};
                 STREAM_INIT(stream);
                 stream >> incomingSignature;
+
+                if (isListenerSide())
+                    log_debug_m << "Listener receive the serialize signature: "
+                                << incomingSignature;
+                else
+                    log_debug_m << "Client receive the serialize signature: "
+                                << incomingSignature;
             }
 
             // Проверка сигнатуры на стороне сервера
@@ -770,7 +777,8 @@ void Socket::run()
 
                 if (!signatureFound)
                 {
-                    log_error_m << "Incompatible serialize signatures";
+                    log_error_m << "Incompatible serialize signatures (listener side)"
+                                << ". Client signature: " << incomingSignature;
                     msleep(200);
                     loopBreak = true;
                     break;
@@ -781,7 +789,9 @@ void Socket::run()
             {
                 if (serializeSignature != incomingSignature)
                 {
-                    log_error_m << "Incompatible serialize signatures";
+                    log_error_m << "Incompatible serialize signatures (client side)"
+                                << ". Client signature: " << serializeSignature
+                                << ". Listener signature: " << incomingSignature;
                     loopBreak = true;
                     break;
                 }
